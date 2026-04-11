@@ -22,7 +22,7 @@
     display: none;
     position: fixed;
     top: 0;
-    height: 32px;
+    height: 38px;
     z-index: 9999;
     align-items: center;
     justify-content: flex-start;
@@ -46,20 +46,24 @@
 
 /* Push the page content down so the banner doesn't overlap it */
 :root[zen-dev-url] #tabbrowser-tabpanels > .browserSidebarContainer {
-    padding-top: 32px !important;
+    padding-top: 38px !important;
     background-color: color-mix(in srgb, #ff6b35 15%, var(--toolbar-bgcolor)) !important;
 }
 
 /* Push Zen chrome elements below the dev banner */
 :root[zen-dev-url] #zen-toast-container {
-    margin-top: 32px !important;
+    top: 46px !important;
+}
+
+:root[zen-dev-url] .screenshotsPagePanel {
+    margin-top: 38px !important;
 }
 
 :root[zen-dev-url] #zen-splitview-overlay-wrapper,
 :root[zen-dev-url] #fullscreen-warning,
 :root[zen-dev-url] #pointerlock-warning,
 :root[zen-dev-url] #fullscr-toggler {
-    margin-top: 32px !important;
+    margin-top: 38px !important;
 }
 
 #zen-dev-url-banner:hover {
@@ -94,4 +98,60 @@
     color: #ffffff;
     background: color-mix(in srgb, #ff6b35 15%, var(--toolbar-bgcolor));
     cursor: text;
+}
+
+.zen-dev-url-btn {
+    flex-shrink: 0;
+    margin-left: 4px;
+    width: 26px;
+    height: 22px;
+    padding: 0;
+    background-color: rgba(255, 107, 53, 0.15);
+    border: 1px solid rgba(255, 107, 53, 0.4);
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+}
+
+.zen-dev-url-btn::before {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 14px;
+    height: 14px;
+    background-color: rgba(255, 255, 255, 0.8);
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+}
+
+.zen-dev-url-btn:hover {
+    background-color: rgba(255, 107, 53, 0.3);
+    border-color: #ff6b35;
+}
+
+.zen-dev-url-btn:hover::before {
+    background-color: #ffffff;
+}
+
+#zen-dev-url-clear-refresh::before {
+    mask-image: url('chrome://global/skin/icons/reload.svg');
+}
+
+#zen-dev-url-screenshot::before {
+    mask-image: url('chrome://devtools/skin/images/command-screenshot.svg');
+}
+
+#zen-dev-url-inspector::before {
+    mask-image: url('chrome://devtools/skin/images/tool-inspector.svg');
+}
+
+#zen-dev-url-console::before {
+    mask-image: url('chrome://devtools/skin/images/tool-webconsole.svg');
+}
+
+#zen-dev-url-network::before {
+    mask-image: url('chrome://devtools/skin/images/tool-network.svg');
 }

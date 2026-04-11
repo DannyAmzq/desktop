@@ -47,7 +47,86 @@
       });
       input.addEventListener('focus', () => input.select());
 
+      const getDevTools = () => {
+        try {
+          const { DevToolsShim } = ChromeUtils.importESModule('chrome://devtools-startup/content/DevToolsShim.sys.mjs');
+          return DevToolsShim;
+        } catch (e) {
+          console.error('[zen-dev-url] could not load DevToolsShim:', e);
+          return null;
+        }
+      };
+
+      const togglePanel = (toolId) => {
+        const dt = getDevTools();
+        if (!dt) return;
+        const toolbox = dt.getToolboxForTab(gBrowser.selectedTab);
+        if (toolbox && !toolbox._destroyer) {
+          if (toolbox.currentToolId === toolId) {
+            toolbox.destroy();
+            return;
+          }
+        }
+        dt.showToolboxForTab(gBrowser.selectedTab, { toolId });
+      };
+
+      const toggleScreenshot = () => {
+        const panel = document.querySelector('.screenshotsPagePanel');
+        if (panel && getComputedStyle(panel).display !== 'none') {
+          Services.obs.notifyObservers(window, 'screenshots-cancel-screenshot');
+        } else {
+          Services.obs.notifyObservers(window, 'menuitem-screenshot');
+        }
+      };
+
+      const buttons = [
+        {
+          id: 'zen-dev-url-clear-refresh',
+          title: 'Clear cache and reload',
+          action: () => gBrowser.reloadWithFlags(Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CACHE),
+        },
+        {
+          id: 'zen-dev-url-screenshot',
+          title: 'Take screenshot',
+          action: () => toggleScreenshot(),
+        },
+        {
+          id: 'zen-dev-url-inspector',
+          title: 'Inspect element',
+          action: () => {
+            const dt = getDevTools();
+            if (!dt) return;
+            const toolbox = dt.getToolboxForTab(gBrowser.selectedTab);
+            if (toolbox && !toolbox._destroyer && toolbox.currentToolId === 'inspector') {
+              toolbox.destroy();
+              return;
+            }
+            dt.showToolboxForTab(gBrowser.selectedTab, { toolId: 'inspector' })
+              .then(tb => tb?.nodePicker?.start(tb.currentTarget, tb))
+              .catch(e => console.error('[zen-dev-url] picker error:', e));
+          },
+        },
+        {
+          id: 'zen-dev-url-console',
+          title: 'Open console',
+          action: () => togglePanel('webconsole'),
+        },
+        {
+          id: 'zen-dev-url-network',
+          title: 'Open network panel',
+          action: () => togglePanel('netmonitor'),
+        },
+      ];
+
       banner.appendChild(input);
+      for (const { id, title, action } of buttons) {
+        const btn = document.createElementNS('http://www.w3.org/1999/xhtml', 'button');
+        btn.id = id;
+        btn.className = 'zen-dev-url-btn';
+        btn.title = title;
+        btn.addEventListener('click', action);
+        banner.appendChild(btn);
+      }
       document.documentElement.appendChild(banner);
       this._banner = banner;
       this._input = input;
